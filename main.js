@@ -90,11 +90,24 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  function trackLead(method) {
+    if (typeof gtag === "function") {
+      gtag("event", "generate_lead", {
+        method: method,
+        page_location: window.location.href
+      });
+    }
+  }
+
+  document.querySelectorAll('a[href^="https://wa.me/"], a[href^="mailto:holly@kr-machinery.com"]').forEach(function (el) {
+    el.addEventListener("click", function () {
+      trackLead(el.getAttribute("href").indexOf("wa.me") !== -1 ? "whatsapp" : "email");
+    });
+  });
+
   const inquiryForm = document.getElementById("inquiryForm");
   if (inquiryForm) {
-    inquiryForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-
+    function collectInquiry() {
       const name = document.getElementById("inqName").value.trim();
       const email = document.getElementById("inqEmail").value.trim();
       const country = document.getElementById("inqCountry").value.trim();
@@ -103,26 +116,41 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (!name || !email || !message) {
         alert("Please fill in your name, email and message.");
-        return;
+        return null;
       }
 
-      const waText = [
+      const text = [
         "Hello KR Machinery,",
         "",
         "I am " + name + " from " + (country || "—") + ".",
         "Email: " + email,
         model ? "Interested model: " + model : "",
         "",
-        message,
-      ]
-        .filter(Boolean)
-        .join("\n");
+        message
+      ].filter(Boolean).join("\n");
+      return text;
+    }
 
-      const waNumber = "8618769706863";
-      const waUrl =
-        "https://wa.me/" + waNumber + "?text=" + encodeURIComponent(waText);
+    inquiryForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const text = collectInquiry();
+      if (!text) return;
 
+      const waUrl = "https://wa.me/8618769706863?text=" + encodeURIComponent(text);
+      trackLead("whatsapp");
       window.open(waUrl, "_blank");
     });
+
+    const emailBtn = document.getElementById("inqEmailBtn");
+    if (emailBtn) {
+      emailBtn.addEventListener("click", function () {
+        const text = collectInquiry();
+        if (!text) return;
+        const subject = "Deburring Machine Inquiry — " + document.getElementById("inqName").value.trim();
+        const mailUrl = "mailto:holly@kr-machinery.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
+        trackLead("email");
+        window.location.href = mailUrl;
+      });
+    }
   }
 });
