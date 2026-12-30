@@ -1408,13 +1408,14 @@ ul {
   }
 }
 
-.reveal {
+/* Progressive enhancement: content stays visible unless main.js activates the .js class */
+.js .reveal {
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.6s, transform 0.6s;
 }
 
-.reveal.visible {
+.js .reveal.visible {
   opacity: 1;
   transform: translateY(0);
 }

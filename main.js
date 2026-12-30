@@ -1,6 +1,9 @@
 /* ============================================================
    ============================================================ */
 
+/* Enable reveal animations only when this script has loaded */
+document.documentElement.classList.add("js");
+
 document.addEventListener("DOMContentLoaded", function () {
   const hamburger = document.querySelector(".hamburger");
   const nav = document.querySelector(".nav");
@@ -41,7 +44,8 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   if (topBtn) {
-    topBtn.addEventListener("click", function () {
+    topBtn.addEventListener("click", function (e) {
+      e.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
